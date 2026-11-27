@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/generate-sitemap.mjs && node scripts/patch-preview-base.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "validate:indexing": "node scripts/validate-indexing-policy.mjs"
   },
   "dependencies": {
     "astro": "7.4.11"
