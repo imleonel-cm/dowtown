@@ -17,16 +17,15 @@ interface Props {
 const { locale, pageKey, title, description, canonicalPath, alternatePaths, socialImagePath, ogType = 'website' } = Astro.props;
 if (!Astro.site) throw new Error('Astro site origin is required for canonical and hreflang URLs.');
 
-const basePath = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL.replace(/\/$/, '');
-const canonical = new URL(`${basePath}${canonicalPath ?? routeMap[pageKey][locale]}`, Astro.site);
-const socialImage = new URL(`${basePath}${socialImagePath ?? '/images/home/employer-escrow.jpeg'}`, Astro.site);
+const canonical = new URL(canonicalPath ?? routeMap[pageKey][locale], Astro.site);
+const socialImage = new URL(socialImagePath ?? '/images/home/employer-escrow.jpeg', Astro.site);
 const hasImplementedPair = alternatePaths
   ? Boolean(alternatePaths.en && alternatePaths.es)
   : implementedPageKeys.some((key) => key === pageKey);
 const alternates = hasImplementedPair
   ? (['en', 'es'] as const).map((language) => ({
       language,
-      href: new URL(`${basePath}${alternatePaths?.[language] ?? routeMap[pageKey][language]}`, Astro.site)
+      href: new URL(alternatePaths?.[language] ?? routeMap[pageKey][language], Astro.site)
     }))
   : [];
 const robots = robotsDirective(Astro.site);
@@ -55,7 +54,7 @@ const robots = robotsDirective(Astro.site);
     {alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.language} href={alternate.href} />
     ))}
-    {hasImplementedPair && <link rel="alternate" hreflang="x-default" href={new URL(`${basePath}${alternatePaths?.en ?? routeMap[pageKey].en}`, Astro.site)} />}
+    {hasImplementedPair && <link rel="alternate" hreflang="x-default" href={new URL(alternatePaths?.en ?? routeMap[pageKey].en, Astro.site)} />}
     <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />

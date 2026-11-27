@@ -5,7 +5,8 @@ const previewBase = '/dowtown';
 const deploymentBase = isPreview ? previewBase : '';
 
 export default defineConfig({
-  site: isPreview ? 'https://imleonel-cm.github.io' : 'https://downtownescrow.net',
+  // GitHub Pages is only a non-indexable preview; production canonicals stay commercial.
+  site: 'https://downtownescrow.net',
   ...(isPreview ? { base: `${previewBase}/` } : {}),
   output: 'static',
   trailingSlash: 'always',
