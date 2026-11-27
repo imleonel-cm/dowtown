@@ -17,14 +17,14 @@ const en: SpecialtyContent = {
     message: 'A Different Type of Mortgage. A Closing That Needs Clear Coordination.',
     intro: 'Downtown Community Escrow coordinates funds, documents, and closing instructions for real estate transactions involving reverse mortgages. Loan approval and servicing decisions remain with the lender and other responsible parties.',
     primaryCta: 'Discuss a Reverse Mortgage Escrow',
-    secondaryCta: 'How This Escrow Works',
+    secondaryCta: 'How Does Escrow Work',
     marker: 'RM',
     markerLabel: 'Specialty 04'
   },
   index: {
     label: 'On this page',
     items: [
-      ['How This Escrow Works', 'service-overview'],
+      ['How Does Escrow Work', 'service-overview'],
       ['Closing Requirements', 'transaction-variables'],
       ['Prepare for Your Escrow', 'prepare'],
       ['Questions', 'specialty-faq'],

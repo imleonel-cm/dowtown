@@ -13,7 +13,6 @@ const { content } = Astro.props;
       <div class="office-image__frame">
         <img class="responsive-picture" src="/images/home/about.png" width="198" height="197" alt={content.imageAlt} loading="lazy" decoding="async" />
       </div>
-      <figcaption>{content.imageCaption}</figcaption>
       <span class="office-image__address" aria-hidden="true">{content.markerTop}<br /><strong>{content.markerBottom}</strong></span>
     </figure>
     <div class="office-copy">
