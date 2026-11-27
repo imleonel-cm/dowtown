@@ -11,14 +11,17 @@ interface Props {
   canonicalPath?: string;
   alternatePaths?: Partial<Record<Locale, string>>;
   socialImagePath?: string;
+  socialImageAlt?: string;
+  socialImageWidth?: number;
+  socialImageHeight?: number;
   ogType?: 'website' | 'article';
 }
 
-const { locale, pageKey, title, description, canonicalPath, alternatePaths, socialImagePath, ogType = 'website' } = Astro.props;
+const { locale, pageKey, title, description, canonicalPath, alternatePaths, socialImagePath, socialImageAlt, socialImageWidth, socialImageHeight, ogType = 'website' } = Astro.props;
 if (!Astro.site) throw new Error('Astro site origin is required for canonical and hreflang URLs.');
 
 const canonical = new URL(canonicalPath ?? routeMap[pageKey][locale], Astro.site);
-const socialImage = new URL(socialImagePath ?? '/images/home/employer-escrow.jpeg', Astro.site);
+const socialImage = socialImagePath ? new URL(socialImagePath, Astro.site) : undefined;
 const hasImplementedPair = alternatePaths
   ? Boolean(alternatePaths.en && alternatePaths.es)
   : implementedPageKeys.some((key) => key === pageKey);
@@ -44,11 +47,15 @@ const robots = robotsDirective(Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={socialImage} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImageWidth && <meta property="og:image:width" content={String(socialImageWidth)} />}
+    {socialImageHeight && <meta property="og:image:height" content={String(socialImageHeight)} />}
+    {socialImageAlt && <meta property="og:image:alt" content={socialImageAlt} />}
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImage} />
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    {socialImageAlt && <meta name="twitter:image:alt" content={socialImageAlt} />}
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="canonical" href={canonical} />
     {alternates.map((alternate) => (

@@ -22,7 +22,7 @@ const servicesHref = '#services';
 const serviceHrefs = serviceHrefsFor(locale);
 ---
 
-<BaseLayout locale={locale} pageKey="home" title={content.meta.title} description={content.meta.description}>
+<BaseLayout locale={locale} pageKey="home" title={content.meta.title} description={content.meta.description} socialImagePath="/images/social/downtown-community-escrow.png" socialImageAlt={locale === 'en' ? 'Downtown Community Escrow official logo' : 'Logotipo oficial de Downtown Community Escrow'} socialImageWidth={1200} socialImageHeight={630}>
   <a class="skip-link" href="#main-content">{content.skipLink}</a>
   <Header locale={locale} content={headerContent} wordmarkLabel={content.wordmarkLabel} activePageKey="home" ctaHref={routeMap.contact[locale]} />
   <main id="main-content">
