@@ -56,5 +56,10 @@ const legalLinks = locale === 'en'
   </div>
   <div class="container footer-legal">
     {legalLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+    <button class="footer-cookie-preferences" type="button" data-open-cookie-preferences>{locale === 'en' ? 'Cookie Preferences' : 'Preferencias de cookies'}</button>
   </div>
 </footer>
+
+<script>
+  document.querySelectorAll('[data-open-cookie-preferences]').forEach((button) => button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('downtown:open-cookie-preferences'))));
+</script>

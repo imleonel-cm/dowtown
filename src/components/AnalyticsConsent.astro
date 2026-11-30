@@ -1,0 +1,62 @@
+---
+import { routeMap, type Locale } from '../data/site';
+
+interface Props { locale: Locale; analyticsEnabled: boolean }
+const { locale, analyticsEnabled } = Astro.props;
+const copy = locale === 'en'
+  ? { title: 'Privacy preferences', body: 'We use optional analytics cookies to understand how visitors use our website and improve their experience. Analytics is off unless you choose to allow it.', accept: 'Accept Analytics', reject: 'Reject', policy: 'Privacy Policy', preferences: 'Cookie Preferences', current: 'Your current choice:', accepted: 'Analytics allowed', rejected: 'Analytics rejected', close: 'Close' }
+  : { title: 'Preferencias de privacidad', body: 'Utilizamos cookies de analítica opcionales para comprender cómo se utiliza nuestro sitio web y mejorar la experiencia de los visitantes. La analítica permanecerá desactivada hasta que decidas permitirla.', accept: 'Aceptar analítica', reject: 'Rechazar', policy: 'Política de privacidad', preferences: 'Preferencias de cookies', current: 'Tu elección actual:', accepted: 'Analítica permitida', rejected: 'Analítica rechazada', close: 'Cerrar' };
+---
+
+<section class="analytics-consent" data-analytics-consent aria-label={copy.title} hidden>
+  <div class="analytics-consent__copy"><h2>{copy.title}</h2><p>{copy.body}</p><a href={routeMap.privacyPolicy[locale]}>{copy.policy}</a></div>
+  <div class="analytics-consent__actions"><button type="button" class="button button--small" data-consent-action="accept">{copy.accept}</button><button type="button" class="button button--outline button--small" data-consent-action="reject">{copy.reject}</button></div>
+</section>
+
+<dialog class="analytics-preferences" data-analytics-dialog aria-labelledby="analytics-preferences-title">
+  <div class="analytics-preferences__inner"><h2 id="analytics-preferences-title">{copy.title}</h2><p>{copy.body}</p><p data-consent-current><strong>{copy.current}</strong> <span></span></p><div class="analytics-preferences__actions"><button type="button" class="button button--small" data-consent-action="accept">{copy.accept}</button><button type="button" class="button button--outline button--small" data-consent-action="reject">{copy.reject}</button><button type="button" class="text-link" data-consent-close>{copy.close}</button></div><a href={routeMap.privacyPolicy[locale]}>{copy.policy}</a></div>
+</dialog>
+
+<script define:vars={{ analyticsEnabled, locale, copy }}>
+  const consentKey = 'downtown-analytics-consent-v1';
+  const consentMaxAgeMs = 180 * 24 * 60 * 60 * 1000;
+  const measurementId = 'G-J6WQ84523N';
+  const commercialHost = 'downtownescrow.net';
+  const banner = document.querySelector('[data-analytics-consent]');
+  const dialog = document.querySelector('[data-analytics-dialog]');
+  const current = dialog?.querySelector('[data-consent-current] span');
+  let loaded = false;
+
+  const readConsent = () => { try { const stored = JSON.parse(localStorage.getItem(consentKey) || 'null'); return stored?.status && stored.expiresAt > Date.now() ? stored.status : null; } catch { return null; } };
+  const saveConsent = (status) => { try { localStorage.setItem(consentKey, JSON.stringify({ status, expiresAt: Date.now() + consentMaxAgeMs })); } catch {} };
+  const deny = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  const canMeasure = () => analyticsEnabled && window.location.hostname === commercialHost;
+  function gtag() { window.dataLayer = window.dataLayer || []; window.dataLayer.push(arguments); }
+  const clearAnalyticsCookies = () => {
+    document.cookie.split(';').map((entry) => entry.trim().split('=')[0]).filter((name) => name === '_ga' || name.startsWith('_ga_')).forEach((name) => {
+      document.cookie = `${name}=; Max-Age=0; path=/`; document.cookie = `${name}=; Max-Age=0; path=/; domain=.${commercialHost}`;
+    });
+  };
+  const loadAnalytics = () => {
+    if (loaded || !canMeasure()) return;
+    loaded = true;
+    gtag('consent', 'default', deny);
+    gtag('consent', 'update', { ...deny, analytics_storage: 'granted' });
+    gtag('js', new Date());
+    gtag('config', measurementId, { send_page_view: true, allow_google_signals: false, allow_ad_personalization_signals: false });
+    const script = document.createElement('script'); script.async = true; script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`; document.head.append(script);
+  };
+  const updateCurrent = (status) => { if (current) current.textContent = status === 'accepted' ? copy.accepted : copy.rejected; };
+  const apply = (status) => {
+    saveConsent(status); updateCurrent(status); banner?.setAttribute('hidden', '');
+    if (status === 'accepted') loadAnalytics();
+    else if (loaded) { gtag('consent', 'update', deny); clearAnalyticsCookies(); window.setTimeout(() => window.location.reload(), 0); }
+    if (dialog?.open) dialog.close();
+  };
+  const initial = readConsent();
+  if (initial === 'accepted') loadAnalytics(); else if (!initial) banner?.removeAttribute('hidden');
+  updateCurrent(initial || 'rejected');
+  document.querySelectorAll('[data-consent-action]').forEach((button) => button.addEventListener('click', () => apply(button.dataset.consentAction === 'accept' ? 'accepted' : 'rejected')));
+  document.querySelectorAll('[data-consent-close]').forEach((button) => button.addEventListener('click', () => dialog?.close()));
+  document.addEventListener('downtown:open-cookie-preferences', () => { updateCurrent(readConsent() || 'rejected'); dialog?.showModal(); });
+</script>
