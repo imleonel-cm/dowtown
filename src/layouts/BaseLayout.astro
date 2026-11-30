@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { implementedPageKeys, routeMap, type Locale, type PageKey } from '../data/site';
 import { robotsDirective } from '../data/indexing';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 
 interface Props {
   locale: Locale;
@@ -32,6 +33,7 @@ const alternates = hasImplementedPair
     }))
   : [];
 const robots = robotsDirective(Astro.site);
+const analyticsEnabled = process.env.DOWNTOWN_ANALYTICS_ENABLED === 'true' && process.env.GITHUB_PAGES_PREVIEW !== 'true' && Astro.site.origin === 'https://downtownescrow.net';
 ---
 
 <!doctype html>
@@ -69,5 +71,6 @@ const robots = robotsDirective(Astro.site);
   </head>
   <body>
     <slot />
+    <AnalyticsConsent locale={locale} analyticsEnabled={analyticsEnabled} />
   </body>
 </html>
